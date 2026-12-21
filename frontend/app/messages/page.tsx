@@ -89,6 +89,7 @@ export default function MessagesPage() {
         ASEO_RECEPCION: partitioned.taskMessages.ASEO_RECEPCION,
         COCINA_RECEPCION: partitioned.taskMessages.COCINA_RECEPCION,
         SACAR_BASURA: partitioned.taskMessages.SACAR_BASURA,
+        ASEO_BANO: partitioned.taskMessages.ASEO_BANO,
       });
       setOtherMessages(partitioned.otherMessages);
       setTaskCount(partitioned.taskCount);

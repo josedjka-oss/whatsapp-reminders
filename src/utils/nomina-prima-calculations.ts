@@ -1,6 +1,6 @@
 /**
  * Prima de servicios — Colombia (referencia habitual).
- * Fórmula: ((Salario + auxilio transporte) × Días trabajados en el semestre) / 360
+ * Fórmula: ((Salario + auxilio transporte + bonificación) × Días trabajados en el semestre) / 360
  *
  * Convención: cada mes = 30 días; semestre completo = 180 días (6 × 30).
  * Semestre 1: 1 ene – 30 jun | Semestre 2: 1 jul – 31 dic
@@ -23,6 +23,7 @@ export type PrimaCalculation = {
   semesterLabel: string;
   baseSalary: number;
   transportAllowance: number;
+  baseBonus: number;
   monthlySalary: number;
   hireDate: string | null;
   effectiveStart: string;
@@ -32,11 +33,15 @@ export type PrimaCalculation = {
   formula: string;
 };
 
-/** Base mensual para prima = salario + auxilio de transporte. */
+/** Base mensual para prima = salario + auxilio de transporte + bonificación. */
 export const primaMonthlyBase = (
   baseSalary: number,
-  transportAllowance = 0
-): number => Math.max(0, baseSalary) + Math.max(0, transportAllowance);
+  transportAllowance = 0,
+  baseBonus = 0
+): number =>
+  Math.max(0, baseSalary) +
+  Math.max(0, transportAllowance) +
+  Math.max(0, baseBonus);
 
 /** Día dentro del mes comercial (1–30; día 31 → 30). */
 export const toCommercialDay = (day: number): number =>
@@ -207,7 +212,7 @@ export const buildPrimaWhatsAppMessage = (params: {
     `Prima de servicios — ${title}`,
     "",
     `Empleado: ${params.employeeName}`,
-    `Salario mensual (incl. auxilio transporte): ${formatCopMessage(params.monthlySalary)}`,
+    `Base mensual (salario + aux. transporte + bonificación): ${formatCopMessage(params.monthlySalary)}`,
     `Días liquidados: ${params.daysWorked}`,
     `Valor prima: ${formatCopMessage(params.primaAmount)}`,
     "",
@@ -219,6 +224,7 @@ export const buildPrimaWhatsAppMessage = (params: {
 export const computePrimaForEmployee = (params: {
   baseSalary: number;
   transportAllowance?: number;
+  baseBonus?: number;
   /** Atajo: total mensual ya sumado (calculadora). */
   monthlySalary?: number;
   hireDate: Date | null;
@@ -227,10 +233,11 @@ export const computePrimaForEmployee = (params: {
 }): PrimaCalculation => {
   const baseSalary = Math.max(0, params.baseSalary);
   const transportAllowance = Math.max(0, params.transportAllowance ?? 0);
+  const baseBonus = Math.max(0, params.baseBonus ?? 0);
   const monthlySalary =
     params.monthlySalary != null && params.monthlySalary > 0
       ? params.monthlySalary
-      : primaMonthlyBase(baseSalary, transportAllowance);
+      : primaMonthlyBase(baseSalary, transportAllowance, baseBonus);
   const { hireDate, year, semester } = params;
   const daysInfo = computePrimaDaysWorked(hireDate, year, semester);
   const primaAmount = computePrimaAmount(monthlySalary, daysInfo.daysWorked);
@@ -240,6 +247,7 @@ export const computePrimaForEmployee = (params: {
     semester,
     baseSalary,
     transportAllowance,
+    baseBonus,
     monthlySalary,
     hireDate: hireDate ? formatDateOnly(hireDate) : null,
     ...daysInfo,
@@ -248,20 +256,22 @@ export const computePrimaForEmployee = (params: {
   };
 };
 
-/** Ejemplos documentados para la UI (total mensual $2.000.000 incl. transporte). */
+/** Ejemplos documentados para la UI (total mensual $2.300.000 incl. transporte y bonificación). */
 export const PRIMA_EXAMPLES = [
   {
     title: "Ingreso 1 de enero (semestre completo)",
-    baseSalary: 1_800_000,
-    transportAllowance: 200_000,
+    baseSalary: 1_850_905,
+    transportAllowance: 249_095,
+    baseBonus: 200_000,
     hireDate: "2026-01-01",
     year: 2026,
     semester: 1 as PrimaSemester,
   },
   {
     title: "Ingreso 1 de marzo",
-    baseSalary: 1_800_000,
-    transportAllowance: 200_000,
+    baseSalary: 1_850_905,
+    transportAllowance: 249_095,
+    baseBonus: 200_000,
     hireDate: "2026-03-01",
     year: 2026,
     semester: 1 as PrimaSemester,
@@ -271,6 +281,7 @@ export const PRIMA_EXAMPLES = [
   result: computePrimaForEmployee({
     baseSalary: ex.baseSalary,
     transportAllowance: ex.transportAllowance,
+    baseBonus: ex.baseBonus,
     hireDate: parseDateOnly(ex.hireDate),
     year: ex.year,
     semester: ex.semester,

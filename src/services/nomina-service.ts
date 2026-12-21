@@ -831,6 +831,7 @@ export const computePrimaRowForEmployee = async (
   const calc = computePrimaForEmployee({
     baseSalary: toMoney(employee.baseSalary),
     transportAllowance: toMoney(employee.transportAllowance),
+    baseBonus: toMoney(employee.baseBonus),
     hireDate,
     year,
     semester,

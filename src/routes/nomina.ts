@@ -303,7 +303,7 @@ router.delete("/employees/:id", async (req, res) => {
 // --- Prima de servicios ---
 router.get("/prima/examples", (_req, res) => {
   return res.json({
-    formula: "((Salario + auxilio transporte) × Días trabajados) / 360",
+    formula: "((Salario + auxilio transporte + bonificación) × Días trabajados) / 360",
     daysConvention: "Meses de 30 días; semestre completo = 180 días",
     semester1: "1 enero – 30 junio (180 días)",
     semester2: "1 julio – 31 diciembre (180 días)",
@@ -331,6 +331,7 @@ router.get("/prima/preview", async (req, res) => {
       const calc = computePrimaForEmployee({
         baseSalary: Number(emp.baseSalary),
         transportAllowance: Number(emp.transportAllowance),
+        baseBonus: Number(emp.baseBonus),
         hireDate,
         year,
         semester,
@@ -350,7 +351,7 @@ router.get("/prima/preview", async (req, res) => {
       year,
       semester,
       semesterLabel: rows[0]?.semesterLabel ?? "",
-      formula: "((Salario + auxilio transporte) × Días trabajados) / 360",
+      formula: "((Salario + auxilio transporte + bonificación) × Días trabajados) / 360",
       totalPrima,
       rows,
     });
@@ -367,6 +368,7 @@ router.get("/prima/calculate", (req, res) => {
       req.query.transportAllowance ?? 0,
       "transportAllowance"
     );
+    const baseBonus = parseMoney(req.query.baseBonus ?? 0, "baseBonus");
     const year = Number(req.query.year) || new Date().getFullYear();
     const semester = parsePrimaSemester(req.query.semester);
     const hireRaw = String(req.query.hireDate ?? "").trim();
@@ -379,6 +381,7 @@ router.get("/prima/calculate", (req, res) => {
     const result = computePrimaForEmployee({
       baseSalary: monthlySalary,
       transportAllowance,
+      baseBonus,
       hireDate,
       year,
       semester,
