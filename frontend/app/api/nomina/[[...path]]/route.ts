@@ -1,4 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  COOKIE_NOMINA,
+  HEADER_CLAVE_NOMINA,
+  claveCorrecta,
+  claveDeEncabezado,
+  sesionValida,
+} from "@/lib/nomina-acceso";
 
 const getBackendUrl = (): string | null =>
   process.env.NEXT_PUBLIC_API_URL?.trim() || null;
@@ -32,7 +39,21 @@ const proxyNomina = async (
   const url = new URL(request.url);
   const target = `${backendUrl}/api/nomina/${subPath}${url.search}`;
 
-  const isPublic = subPath.startsWith("public/");
+  const isPublic = pathSegments?.[0] === "public";
+
+  // Los recibos públicos llevan su propio token; todo lo demás exige sesión
+  // iniciada (navegador) o la clave en el encabezado (Turnos).
+  if (!isPublic) {
+    const autorizado =
+      (await sesionValida(request.cookies.get(COOKIE_NOMINA)?.value)) ||
+      (await claveCorrecta(claveDeEncabezado(request.headers.get(HEADER_CLAVE_NOMINA))));
+    if (!autorizado) {
+      return NextResponse.json(
+        { error: "Clave de nómina requerida o incorrecta." },
+        { status: 401 }
+      );
+    }
+  }
 
   const init: RequestInit = {
     method,
