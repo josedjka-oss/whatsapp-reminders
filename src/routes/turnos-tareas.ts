@@ -49,7 +49,7 @@ const requireTurnosSecret = (
  * GET /api/turnos/tareas/preview?date=yyyy-MM-dd
  * Fuente única: planilla Firebase + motor de asignación Render
  */
-router.get("/preview", async (req: Request, res: Response) => {
+router.get("/preview", requireTurnosSecret, async (req: Request, res: Response) => {
   try {
     const date = String(req.query.date ?? "").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {

@@ -1,7 +1,10 @@
 import { Router, Request, Response } from "express";
+import { requireAuth } from "../middleware/auth";
 import { prisma } from "../db";
 
 const router = Router();
+
+router.use(requireAuth);
 
 // Crear recordatorio
 router.post("/", async (req: Request, res: Response) => {

@@ -2,10 +2,10 @@
 
 import { FormEvent, useState } from "react";
 
-/** Solo rutas internas de nómina, para no redirigir a otro sitio. */
+/** Solo páginas protegidas de este sitio, para no redirigir a otro. */
 const destinoSeguro = (): string => {
   const volver = new URLSearchParams(window.location.search).get("volver") ?? "";
-  return /^\/nomina(\/|\?|$)/.test(volver) ? volver : "/nomina";
+  return /^\/(nomina|messages|reminders|contacts|chat)(\/|\?|$)/.test(volver) ? volver : "/nomina";
 };
 
 export default function NominaAccesoPage() {
@@ -38,7 +38,7 @@ export default function NominaAccesoPage() {
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
       <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-xl shadow p-6">
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Nómina</h1>
+        <h1 className="text-xl font-bold text-gray-900 mb-2">Acceso</h1>
         <label htmlFor="clave" className="block text-gray-600 mb-2">
           Clave de la nómina
         </label>

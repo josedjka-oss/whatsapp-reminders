@@ -1,7 +1,10 @@
 import { Router, Request, Response } from "express";
+import { requireAuth } from "../middleware/auth";
 import twilio from "twilio";
 
 const router = Router();
+
+router.use(requireAuth);
 
 /**
  * Verifica el estado de los números de WhatsApp Business en Twilio

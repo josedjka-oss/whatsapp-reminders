@@ -14,6 +14,15 @@ export async function GET(request: NextRequest) {
         { status: 500 }
       );
     }
+    const secret =
+      process.env.INTEGRATION_FIREBASE_SECRET?.trim() ||
+      process.env.ADMIN_PASSWORD?.trim();
+    if (!secret) {
+      return NextResponse.json(
+        { ok: false, error: "Falta INTEGRATION_FIREBASE_SECRET o ADMIN_PASSWORD en Vercel" },
+        { status: 500 }
+      );
+    }
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return NextResponse.json(
         { ok: false, error: "date debe ser yyyy-MM-dd" },
@@ -23,7 +32,7 @@ export async function GET(request: NextRequest) {
 
     const response = await fetch(
       `${backendUrl}/api/turnos/tareas/preview?date=${date}`,
-      { cache: "no-store" }
+      { cache: "no-store", headers: { Authorization: `Bearer ${secret}` } }
     );
     const data = await response.json().catch(() => ({}));
 

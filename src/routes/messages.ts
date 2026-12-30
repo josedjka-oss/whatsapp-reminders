@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db";
+import { requireAuth, requireAuthOTurnos } from "../middleware/auth";
 import {
   detectIntegrationTaskKind,
   INTEGRATION_TASK_LABELS,
@@ -13,7 +14,7 @@ const router = Router();
  * Listar mensajes con filtros opcionales
  * GET /api/messages?from=...&to=...&direction=...
  */
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", requireAuth, async (req: Request, res: Response) => {
   try {
     const { from, to, direction, limit = "50" } = req.query;
 
@@ -52,7 +53,7 @@ router.get("/", async (req: Request, res: Response) => {
  * Obtener mensajes enviados en una fecha específica con información de respuestas
  * GET /api/messages/sent-by-date?date=2026-02-05
  */
-router.get("/sent-by-date", async (req: Request, res: Response) => {
+router.get("/sent-by-date", requireAuthOTurnos, async (req: Request, res: Response) => {
   console.log(`[MESSAGES] ===== ENDPOINT LLAMADO =====`);
   console.log(`[MESSAGES] Query params:`, req.query);
   

@@ -1,8 +1,11 @@
 import { Router, Request, Response } from "express";
+import { requireAuth } from "../middleware/auth";
 import { prisma } from "../db";
 import { normalizeWhatsAppPhoneNumber as normalizePhoneNumber } from "../utils/whatsapp-phone-normalize";
 
 const router = Router();
+
+router.use(requireAuth);
 
 // Listar contactos
 router.get("/", async (req: Request, res: Response) => {

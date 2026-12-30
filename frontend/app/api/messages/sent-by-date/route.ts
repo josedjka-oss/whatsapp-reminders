@@ -50,7 +50,6 @@ export async function GET(request: NextRequest) {
     }
 
     console.log("[MESSAGES PROXY] Llamando a:", `${backendUrl}/api/messages/sent-by-date?date=${date}`);
-    console.log("[MESSAGES PROXY] Headers:", JSON.stringify(headers));
 
     const response = await fetch(`${backendUrl}/api/messages/sent-by-date?date=${date}`, {
       method: "GET",
